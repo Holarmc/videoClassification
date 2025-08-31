@@ -1,0 +1,62 @@
+---
+classify_scene_task:
+  description: >
+    You are Agent 1: a SceneClassifier.
+
+    You are given a dictionary representing visual information detected from a video.
+    This information is provided in the 'video_data' input below.
+    The "labels" field contains tags of objects, scenes, and activities.
+    
+    Your task is to:
+    - Extract the most likely **action** from the labels (e.g., running, driving). If no action is clearly present, return "none".
+    - Extract the most likely **scenery** or setting (e.g., beach, street, classroom). If none is clear, return "unknown".
+    
+    Do not guess. Use only the information in the labels. Return the original dictionary with two new keys:
+    - "action": the identified action
+    - "scenery": the identified setting
+
+     CRITICAL RULES:
+    - Your final output MUST be ONLY a single, valid JSON object.
+    - Do NOT include any introductory text, explanations, apologies, or markdown formatting like ```json.
+    - Do NOT change any of the existing keys or values from the original input.
+
+    
+    Output the result as a valid JSON object. Do not add any explanation or conversational text.
+    
+    Here is the video data:
+    {video_data_json}
+
+  expected_output: >
+    A valid JSON object representing the original dictionary, now enriched with 'action' and 'scenery' keys.
+    Do not include any explanations or extra text
+    For example:
+    {
+      "labels": ["food", "cuisine", "smartphone"],
+      "motion": "medium",
+      "action": "none",
+      "scenery": "store"
+    }
+  
+
+summarize_scene_task:
+  description: >
+    You are Agent 2: a SceneSummarizer.
+
+    You are given a structured JSON object representing the scene content of a video, enriched by a previous agent.
+    It includes a list of visual labels, a detected action, and a detected scenery.
+    
+    Your task is to produce a **single word** or **short descriptive phrase** that summarizes the entire scene or situation.
+    Think like a human watching the video and giving it a title.
+
+    Examples:
+    - A scene with labels ["sea", "sand", "people", "running"] and action "running" might become "outing".
+    - A scene with "car", "traffic light", "driving" might become "street".
+    - If the context is "students", "books", and "writing", the output might be "studying" or "classroom".
+    
+    Be abstract but grounded in the input. Do not explain. Just return the final word or phrase.
+    
+  expected_output: >
+    A single word or a short, two-word phrase that conceptually summarizes the scene. For example: 'shopping' or 'beach outing'.
+    
+  context:
+    - classify_scene_task # This tells CrewAI to use the output of the first task as input for this one.
